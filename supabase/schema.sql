@@ -42,3 +42,31 @@ alter table public.booking_requests
     (latitude is null and longitude is null) or
     (latitude between -90 and 90 and longitude between -180 and 180)
   );
+
+
+-- Worldwide provider-submitted service prices. New submissions remain pending
+-- until reviewed and approved by an administrator.
+create table if not exists public.service_price_submissions (
+  id uuid primary key default gen_random_uuid(),
+  provider_name text not null check (char_length(provider_name) between 1 and 120),
+  contact text not null default '' check (char_length(contact) <= 120),
+  service text not null check (service in (
+    'Regular home cleaning', 'Deep cleaning', 'Office cleaning',
+    'Move-in / move-out', 'Carpet & upholstery', 'Window cleaning'
+  )),
+  country text not null check (char_length(country) between 2 and 100),
+  city_town text not null default '' check (char_length(city_town) <= 120),
+  district_ward text not null default '' check (char_length(district_ward) <= 120),
+  currency char(3) not null,
+  price numeric(12,2) not null check (price > 0),
+  price_unit text not null check (price_unit in ('per hour','per visit','per room','per square metre','per square foot','per day','custom')),
+  notes text not null default '' check (char_length(notes) <= 1000),
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  created_at timestamptz not null default now()
+);
+
+alter table public.service_price_submissions enable row level security;
+revoke all on public.service_price_submissions from anon, authenticated;
+grant all on public.service_price_submissions to service_role;
+create index if not exists service_price_public_lookup_idx
+  on public.service_price_submissions (status, country, city_town, service);
