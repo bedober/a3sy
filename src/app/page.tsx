@@ -29,7 +29,9 @@ export default function Home() {
   const [form, setForm] = useState({ name: "", email: "", phone: "", service: "Regular home cleaning", date: "", message: "", latitude: null as number | null, longitude: null as number | null, locationDetails: "" });
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault(); setBusy(true); setError("");
+    e.preventDefault();
+    if (form.latitude === null || form.longitude === null) { setError("Please select your cleaning location on the map first."); return; }
+    setBusy(true); setError("");
     try {
       const res = await fetch("/api/bookings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
       const data = await res.json();
