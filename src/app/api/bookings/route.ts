@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     const longitude = typeof body.longitude === "number" ? body.longitude : NaN;
     const locationDetails = typeof body.locationDetails === "string" ? body.locationDetails.trim().slice(0, 300) : "";
 
-    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !services.includes(service)) {
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !services.includes(service) || !Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
       return NextResponse.json({ error: "Please enter a valid name, email, service and select your location on the map." }, { status: 400 });
     }
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
