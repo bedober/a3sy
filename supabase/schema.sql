@@ -26,3 +26,19 @@ create index if not exists booking_requests_created_at_idx
   on public.booking_requests (created_at desc);
 create index if not exists booking_requests_status_idx
   on public.booking_requests (status);
+
+-- Location fields for booking map pin selections.
+alter table public.booking_requests
+  add column if not exists latitude double precision,
+  add column if not exists longitude double precision,
+  add column if not exists location_details text not null default '';
+
+alter table public.booking_requests
+  drop constraint if exists booking_requests_coordinates_valid;
+
+alter table public.booking_requests
+  add constraint booking_requests_coordinates_valid
+  check (
+    (latitude is null and longitude is null) or
+    (latitude between -90 and 90 and longitude between -180 and 180)
+  );
