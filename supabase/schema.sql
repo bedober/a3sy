@@ -70,3 +70,36 @@ revoke all on public.service_price_submissions from anon, authenticated;
 grant all on public.service_price_submissions to service_role;
 create index if not exists service_price_public_lookup_idx
   on public.service_price_submissions (status, country, city_town, service);
+
+
+-- Admin-only booking access. The role is stored in app_metadata, which
+-- customers cannot edit themselves. Never use user_metadata for authorisation.
+grant select, update on public.booking_requests to authenticated;
+
+drop policy if exists "Admins can read bookings" on public.booking_requests;
+create policy "Admins can read bookings"
+  on public.booking_requests for select
+  to authenticated
+  using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
+drop policy if exists "Admins can update bookings" on public.booking_requests;
+create policy "Admins can update bookings"
+  on public.booking_requests for update
+  to authenticated
+  using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
+-- Enable realtime delivery for the admin dashboard, without exposing rows
+-- to unauthorised users; Realtime still applies the table's RLS policies.
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'booking_requests'
+  ) then
+    alter publication supabase_realtime add table public.booking_requests;
+  end if;
+end $$;
