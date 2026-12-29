@@ -13,7 +13,8 @@ export async function POST(request: Request) {
     const phone = typeof body.phone === "string" ? body.phone.trim().slice(0, 40) : "";
     const service = typeof body.service === "string" ? body.service : "";
     const date = typeof body.date === "string" && body.date ? body.date : null;
-    const message = typeof body.message === "string" ? body.message.trim().slice(0, 2000) : "";\n    const frequency = ["one_time", "weekly", "monthly", "quarterly"].includes(body.frequency) ? body.frequency : "one_time";
+    const message = typeof body.message === "string" ? body.message.trim().slice(0, 2000) : "";
+    const frequency = ["one_time", "weekly", "monthly", "quarterly"].includes(body.frequency) ? body.frequency : "one_time";
     const latitude = typeof body.latitude === "number" ? body.latitude : NaN;
     const longitude = typeof body.longitude === "number" ? body.longitude : NaN;
     const locationDetails = typeof body.locationDetails === "string" ? body.locationDetails.trim().slice(0, 300) : "";
