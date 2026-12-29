@@ -16,7 +16,8 @@ type Booking = {
   latitude: number | null;
   longitude: number | null;
   location_details: string;
-  status: "new" | "contacted" | "quoted" | "booked" | "closed";\n  frequency: "one_time" | "weekly" | "monthly" | "quarterly";
+  status: "new" | "contacted" | "quoted" | "booked" | "closed";
+  frequency: "one_time" | "weekly" | "monthly" | "quarterly";
   created_at: string;
 };
 
